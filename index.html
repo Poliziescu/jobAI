@@ -1115,7 +1115,7 @@ npx cap add android && npx cap open android</pre>
                 analyze_btn: 'Analyser le CV et Trouver',
                 reset_filters: 'Réinitialiser',
                 regenerate_btn: 'Régénérer avec IA',
-                load_more: "Charger plus d'offres",
+                load_more: "Charger plus d'offres ",
                 manual_apply: 'Candidature manuelle',
                 direct_link: "Voir l'offre directe",
                 theme_auto: 'Auto',
@@ -2640,7 +2640,17 @@ Restituisci SOLO un oggetto JSON valido con questa struttura esatta:
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), timeoutMs);
             try {
-                const res = await fetch(url, { ...options, signal: controller.signal });
+                // Le API esterne passano dal backend sullo stesso dominio.
+                const target = new URL(url, window.location.href);
+                const proxyHosts = new Set([
+                    'www.themuse.com', 'himalayas.app', 'www.arbeitnow.com',
+                    'remotive.com', 'api.ashbyhq.com', 'api.smartrecruiters.com',
+                    'boards-api.greenhouse.io', 'api.lever.co', 'api.eu.lever.co'
+                ]);
+                const requestUrl = proxyHosts.has(target.hostname)
+                    ? `/api/jobs-proxy?url=${encodeURIComponent(target.href)}`
+                    : url;
+                const res = await fetch(requestUrl, { ...options, signal: controller.signal });
                 clearTimeout(timer);
                 return res;
             } catch (err) {
